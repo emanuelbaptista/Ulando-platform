@@ -2392,3 +2392,515 @@ html[data-theme="light"] .navbar-nav > .nav-item > a:focus {
         border-radius: 0 0 0 14px !important;
     }
 }
+
+
+/* =====================================================
+   INDICADORES ULANDU — QUATRO ITENS COMPACTOS
+   ===================================================== */
+#site-stats.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+    align-items: stretch;
+}
+
+#site-stats .stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    min-height: 132px;
+    padding: 14px 10px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid rgba(100, 170, 230, .13);
+    border-radius: 12px;
+    gap: 8px;
+    transition: transform .25s ease, border-color .25s ease, background .25s ease;
+}
+
+#site-stats .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #60a5fa;
+    font-size: 1.9rem;
+    line-height: 1;
+    margin: 0;
+}
+
+#site-stats .stat-card > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+}
+
+#site-stats .stat-number {
+    color: #fff;
+    font-family: Manrope, sans-serif;
+    font-size: clamp(1.4rem, 2vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+#site-stats .stat-label {
+    color: #a9bdd5;
+    font-size: clamp(.72rem, .95vw, .88rem);
+    line-height: 1.3;
+    margin: 0;
+    text-align: center;
+}
+
+#site-stats .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(96, 165, 250, .5);
+    background: rgba(255, 255, 255, .055);
+}
+
+[data-theme="light"] #site-stats .stat-card {
+    background: #fff;
+    border-color: rgba(25, 135, 84, .2);
+}
+[data-theme="light"] #site-stats .stat-number { color: #123d27; }
+[data-theme="light"] #site-stats .stat-label { color: #526b5b; }
+[data-theme="light"] #site-stats .stat-icon { color: #198754; }
+
+@media (max-width: 820px) {
+    #site-stats.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #site-stats .stat-card { min-height: 125px; }
+}
+@media (max-width: 360px) {
+    #site-stats .stat-card { padding: 12px 6px; }
+    #site-stats .stat-label { font-size: .72rem; }
+}
+
+/* =====================================================
+   BARRA DE PARCEIROS — INDEX
+   Trocar manualmente as imagens parceiro-01.svg a parceiro-06.svg.
+   ===================================================== */
+.partners-section {
+    padding: 38px 0 44px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+.partners-heading {
+    text-align: center;
+    margin: 0 auto 24px;
+}
+.partners-heading .eyebrow { margin-bottom: 8px; }
+.partners-heading h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    margin: 0;
+}
+.partners-heading p {
+    margin: 8px auto 0;
+    max-width: 620px;
+    font-size: .9rem;
+}
+.partners-track {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    align-items: center;
+}
+.partner-logo {
+    min-width: 0;
+    min-height: 92px;
+    display: grid;
+    place-items: center;
+    padding: 14px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.partner-logo:hover {
+    transform: translateY(-3px);
+    background: rgba(255,255,255,.075);
+    border-color: rgba(88,184,255,.45);
+}
+.partner-logo img {
+    display: block;
+    width: 100%;
+    max-width: 155px;
+    height: 58px;
+    object-fit: contain;
+}
+[data-theme="light"] .partner-logo {
+    background: #fff;
+    border-color: rgba(17,107,64,.18);
+}
+@media (max-width: 820px) {
+    .partners-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+    .partners-section { padding: 30px 0; }
+    .partners-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .partner-logo { min-height: 78px; padding: 10px; }
+    .partner-logo img { height: 48px; }
+}
+
+/* =====================================================
+   ACADEMIA ULANDU — CARTÕES, MODALIDADES E LOCAIS
+   ===================================================== */
+.academy-hero p { max-width: 820px; }
+.academy-certification {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 8px;
+    padding: 9px 14px;
+    border: 1px solid rgba(88,184,255,.3);
+    border-radius: 999px;
+    background: rgba(22,119,255,.10);
+    color: var(--text);
+    font-size: .88rem;
+    font-weight: 700;
+}
+.academy-certification i { color: var(--cyan); }
+.academy-courses-section { padding-top: 66px; }
+.academy-course-grid { align-items: stretch; }
+.course-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 23px;
+    height: 100%;
+}
+.course-card h3 { margin: 0; font-size: 1.08rem; }
+.course-card p { margin: 0; font-size: .91rem; flex: 1; }
+.course-card .tag { margin-bottom: 2px; }
+.course-contact {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    border-radius: 9px;
+    font-size: .88rem;
+    gap: 9px;
+}
+.course-contact i { font-size: 1.08rem; }
+.academy-info-card { height: 100%; }
+.academy-location-card { padding: 24px; height: 100%; }
+.academy-location-card h3 { margin: 12px 0 8px; }
+.academy-location-card p { margin: 0; }
+.academy-location-icon {
+    color: var(--cyan);
+    font-size: 1.45rem;
+    margin-bottom: 12px;
+}
+.academy-cta .btn { flex-shrink: 0; }
+@media (max-width: 820px) {
+    .academy-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+    .academy-course-grid,
+    .academy-info-grid,
+    .academy-locations-grid { grid-template-columns: 1fr; }
+    .course-card { padding: 20px; }
+    .academy-certification { align-items: flex-start; border-radius: 12px; }
+}
+/* =====================================
+   ULANDU — FAIXA ANIMADA DE PARCEIROS
+===================================== */
+
+.partners-strip {
+    width: 100%;
+    margin: 0;
+    padding: 28px 0 34px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: hidden;
+    position: relative;
+}
+
+.partners-heading {
+    width: 100%;
+    margin-bottom: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: transparent;
+    border: none;
+}
+
+.partners-viewport {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.partners-track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    animation: ulanduPartners 32s linear infinite;
+    will-change: transform;
+}
+
+.partners-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-around;
+    gap: 85px;
+    padding-right: 85px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.partners-group img {
+    display: block;
+    width: 140px;
+    height: 55px;
+    flex-shrink: 0;
+    object-fit: contain;
+    object-position: center;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+
+    opacity: 0.85;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.partners-group img:hover {
+    opacity: 1;
+    transform: scale(1.06);
+}
+
+/* Movimento contínuo da direita para a esquerda */
+@keyframes ulanduPartners {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* Pausa quando o cursor estiver sobre a faixa */
+.partners-viewport:hover .partners-track {
+    animation-play-state: paused;
+}
+
+/* Telemóveis */
+@media (max-width: 600px) {
+    .partners-strip {
+        padding: 22px 0 26px;
+    }
+
+    .partners-heading {
+        margin-bottom: 18px;
+        font-size: 10px;
+    }
+
+    .partners-group {
+        gap: 48px;
+        padding-right: 48px;
+    }
+
+    .partners-group img {
+        width: 105px;
+        height: 42px;
+    }
+
+    .partners-track {
+        animation-duration: 25s;
+    }
+}
+
+/* ==========================================
+   ULANDU — PARCEIROS EM MOVIMENTO
+========================================== */
+
+.partners-strip {
+    width: 100%;
+    padding: 18px 0 20px;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    overflow: hidden;
+}
+
+.partners-heading {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+/* Área de passagem dos logótipos */
+.partners-viewport {
+    width: calc(100% - 64px);
+    max-width: 1240px;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+    background: transparent;
+    border: 0;
+
+    /* Desfoque gradual nas extremidades */
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(0,0,0,.25) 4%,
+        #000 13%,
+        #000 87%,
+        rgba(0,0,0,.25) 96%,
+        transparent 100%
+    );
+
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(0,0,0,.25) 4%,
+        #000 13%,
+        #000 87%,
+        rgba(0,0,0,.25) 96%,
+        transparent 100%
+    );
+}
+
+/* Movimento contínuo */
+.partners-track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    animation: ulanduPartners 32s linear infinite;
+    will-change: transform;
+}
+
+.partners-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 72px;
+    padding-right: 72px;
+}
+
+.partners-group img {
+    display: block;
+    width: 125px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    opacity: .88;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.partners-group img:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+@keyframes ulanduPartners {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.partners-viewport:hover .partners-track {
+    animation-play-state: paused;
+}
+
+/* Telemóveis */
+@media (max-width: 600px) {
+    .partners-strip {
+        padding: 15px 0 16px;
+    }
+
+    .partners-heading {
+        margin-bottom: 12px;
+    }
+
+    .partners-viewport {
+        width: calc(100% - 32px);
+    }
+
+    .partners-group {
+        gap: 42px;
+        padding-right: 42px;
+    }
+
+    .partners-group img {
+        width: 100px;
+        height: 40px;
+    }
+
+    .partners-track {
+        animation-duration: 25s;
+    }
+}
+/* ==========================================
+   ULANDU — ESPAÇAMENTO DOS INDICADORES
+========================================== */
+
+#site-stats.stats {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 16px !important;
+    padding-bottom: 22px !important;
+}
+
+#site-stats .stat-item {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+/* Reduz o espaço entre secções consecutivas */
+.stats-section {
+    padding-top: 12px !important;
+    padding-bottom: 20px !important;
+}
+
+.stats-section + .section {
+    padding-top: 24px !important;
+}
+
+@media (max-width: 600px) {
+    #site-stats.stats {
+        padding-top: 10px !important;
+        padding-bottom: 16px !important;
+    }
+
+    .stats-section {
+        padding-top: 8px !important;
+        padding-bottom: 14px !important;
+    }
+
+    .stats-section + .section {
+        padding-top: 18px !important;
+    }
+}

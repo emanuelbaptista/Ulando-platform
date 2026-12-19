@@ -1,3 +1,4 @@
+
 (() => {
   'use strict';
 
@@ -9,7 +10,37 @@
   const nav = $('.nav');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // CONTACTO OFICIAL DA ULANDU
+  const WHATSAPP_NUMBER = '244929520625';
+
+  const whatsappUrl = (message = 'Olá, gostaria de entrar em contacto com a Ulandu.') =>
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+  const generalWhatsAppUrl = whatsappUrl(
+    'Olá, gostaria de obter informações sobre os serviços da Ulandu.'
+  );
+
+  // Redireciona ligações antigas para contacto.html para o WhatsApp oficial.
+  const redirectContactLinks = (scope = document) => {
+    $$('a[href]', scope).forEach(link => {
+      const href = link.getAttribute('href') || '';
+
+      if (/(^|\/)contacto\.html(?:[?#].*)?$/i.test(href)) {
+        link.href = generalWhatsAppUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    });
+  };
+
+  redirectContactLinks();
+
+  // ==========================================
+  // TEMA CLARO E ESCURO
+  // ==========================================
+
   let savedTheme = null;
+
   try {
     savedTheme = window.localStorage.getItem('ulandu-theme');
   } catch (_) {}
@@ -30,15 +61,23 @@
 
     const icon = $('.theme-icon', themeBtn || document);
 
-    // Substituição de emojis por ícones do Font Awesome
     if (icon) {
-      icon.className = light ? 'fa-solid fa-sun theme-icon' : 'fa-solid fa-moon theme-icon';
+      icon.className = light
+        ? 'fa-solid fa-sun theme-icon'
+        : 'fa-solid fa-moon theme-icon';
+
       icon.textContent = '';
     }
 
     if (themeBtn) {
-      themeBtn.setAttribute('aria-label', light ? 'Mudar para tema escuro' : 'Mudar para tema claro');
-      themeBtn.title = light ? 'Mudar para tema escuro' : 'Mudar para tema claro';
+      themeBtn.setAttribute(
+        'aria-label',
+        light ? 'Mudar para tema escuro' : 'Mudar para tema claro'
+      );
+
+      themeBtn.title = light
+        ? 'Mudar para tema escuro'
+        : 'Mudar para tema claro';
     }
   };
 
@@ -52,6 +91,10 @@
     .then(applyBrandSettings)
     .catch(() => updateThemeControl());
 
+  // ==========================================
+  // MENU DE NAVEGAÇÃO
+  // ==========================================
+
   let backdrop = $('.nav-backdrop');
 
   if (!backdrop) {
@@ -64,23 +107,29 @@
   const closeMoreMenu = () => {
     $$('.nav-dropdown.dropdown-open').forEach(wrap => {
       wrap.classList.remove('dropdown-open');
-      wrap.querySelector(':scope > button')?.setAttribute('aria-expanded', 'false');
+
+      wrap.querySelector(':scope > button')
+        ?.setAttribute('aria-expanded', 'false');
     });
   };
 
-const closeMenu = () => {
+  const closeMenu = () => {
     nav?.classList.remove('open');
+
     document.body.classList.remove('menu-panel-open');
     backdrop.classList.remove('visible');
+
     document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
 
     menuBtn?.setAttribute('aria-expanded', 'false');
     menuBtn?.setAttribute('aria-label', 'Abrir menu');
     menuBtn?.setAttribute('title', 'Abrir menu');
 
     closeMoreMenu();
-};
-const openMenu = () => {
+  };
+
+  const openMenu = () => {
     if (!nav) return;
 
     nav.classList.add('open');
@@ -96,10 +145,11 @@ const openMenu = () => {
     menuBtn?.setAttribute('aria-expanded', 'true');
     menuBtn?.setAttribute('aria-label', 'Fechar menu');
     menuBtn?.setAttribute('title', 'Fechar menu');
-};
+  };
 
   menuBtn?.addEventListener('click', event => {
     event.preventDefault();
+
     if (nav?.classList.contains('open')) {
       closeMenu();
     } else {
@@ -124,36 +174,44 @@ const openMenu = () => {
     const moreButton = event.target.closest('.nav-dropdown > button');
 
     if (moreButton) {
-        event.preventDefault();
-        event.stopPropagation();
+      event.preventDefault();
+      event.stopPropagation();
 
-        const wrap = moreButton.closest('.nav-dropdown');
-        if (!wrap) return;
+      const wrap = moreButton.closest('.nav-dropdown');
+      if (!wrap) return;
 
-        const isOpen = wrap.classList.contains('dropdown-open');
-        closeMoreMenu();
+      const isOpen = wrap.classList.contains('dropdown-open');
 
-        if (!isOpen) {
-            wrap.classList.add('dropdown-open');
-            moreButton.setAttribute('aria-expanded', 'true');
-        }
-        return;
+      closeMoreMenu();
+
+      if (!isOpen) {
+        wrap.classList.add('dropdown-open');
+        moreButton.setAttribute('aria-expanded', 'true');
+      }
+
+      return;
     }
 
     const closeMoreButton = event.target.closest('.dropdown-close');
+
     if (closeMoreButton) {
-        event.preventDefault();
-        closeMoreMenu();
-        return;
+      event.preventDefault();
+      closeMoreMenu();
+      return;
     }
 
     if (!event.target.closest('.nav-dropdown')) {
-        closeMoreMenu();
+      closeMoreMenu();
     }
 
     const navLink = event.target.closest('.nav a');
+
     if (navLink) closeMenu();
   });
+
+  // ==========================================
+  // NAVEGAÇÃO DINÂMICA
+  // ==========================================
 
   fetch('/api/navigation')
     .then(response => response.ok ? response.json() : [])
@@ -167,8 +225,18 @@ const openMenu = () => {
 
       const makeLink = item => {
         const link = document.createElement('a');
-        link.href = item.href;
+
+        const isContact = /(?:^|\/)contacto\.html(?:[?#].*)?$/i
+          .test(String(item.href || ''));
+
+        link.href = isContact ? generalWhatsAppUrl : item.href;
         link.textContent = item.label;
+
+        if (isContact) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+
         return link;
       };
 
@@ -192,7 +260,9 @@ const openMenu = () => {
         const closeButton = document.createElement('button');
         closeButton.type = 'button';
         closeButton.className = 'dropdown-close';
-        closeButton.innerHTML = 'Fechar menu <i class="fa-solid fa-xmark"></i>';
+
+        closeButton.innerHTML =
+          'Fechar menu <i class="fa-solid fa-xmark"></i>';
 
         menu.append(closeButton);
         wrap.append(button, menu);
@@ -220,6 +290,10 @@ const openMenu = () => {
     })
     .catch(() => {});
 
+  // ==========================================
+  // ALTERAR TEMA
+  // ==========================================
+
   themeBtn?.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
 
@@ -231,6 +305,10 @@ const openMenu = () => {
   });
 
   updateThemeControl();
+
+  // ==========================================
+  // NAVEGAÇÃO ENTRE PÁGINAS
+  // ==========================================
 
   const currentFile = location.pathname.split('/').pop() || 'index.html';
 
@@ -306,6 +384,10 @@ const openMenu = () => {
     document.body.classList.add('page-entered');
   });
 
+  // ==========================================
+  // ANIMAÇÕES DE ENTRADA
+  // ==========================================
+
   const observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -328,6 +410,10 @@ const openMenu = () => {
     }
   });
 
+  // ==========================================
+  // LOGÓTIPOS
+  // ==========================================
+
   $$('.brand-logo').forEach(img => {
     img.addEventListener('error', () => {
       img.hidden = true;
@@ -349,6 +435,10 @@ const openMenu = () => {
     }, { once: true });
   });
 
+  // ==========================================
+  // CONTEÚDOS DINÂMICOS
+  // ==========================================
+
   const escapeText = value => String(value || '').trim();
 
   const observerForContent = 'IntersectionObserver' in window
@@ -364,6 +454,7 @@ const openMenu = () => {
 
   const makeContentCard = item => {
     const article = document.createElement('article');
+
     article.className = 'card reveal';
     article.style.overflow = 'hidden';
     article.style.display = 'flex';
@@ -371,9 +462,11 @@ const openMenu = () => {
 
     if (
       item.media_url &&
-      (/\.(mp4|webm)(\?|$)/i.test(item.media_url) || /^data:video\//i.test(item.media_url))
+      (/\.(mp4|webm)(\?|$)/i.test(item.media_url) ||
+       /^data:video\//i.test(item.media_url))
     ) {
       const video = document.createElement('video');
+
       video.controls = true;
       video.preload = 'metadata';
       video.playsInline = true;
@@ -383,8 +476,10 @@ const openMenu = () => {
       video.style.objectFit = 'cover';
 
       article.append(video);
+
     } else if (item.image && item.image.trim() !== '') {
       const imageWrap = document.createElement('div');
+
       imageWrap.className = 'card-image';
       imageWrap.style.width = '100%';
       imageWrap.style.height = 'auto';
@@ -397,6 +492,7 @@ const openMenu = () => {
       imageWrap.style.justifyContent = 'center';
 
       const bgBlur = document.createElement('div');
+
       bgBlur.style.position = 'absolute';
       bgBlur.style.inset = '0';
       bgBlur.style.backgroundImage = `url(${item.image})`;
@@ -404,9 +500,11 @@ const openMenu = () => {
       bgBlur.style.backgroundPosition = 'center';
       bgBlur.style.filter = 'blur(16px) brightness(0.5)';
       bgBlur.style.transform = 'scale(1.15)';
+
       imageWrap.append(bgBlur);
 
       const img = document.createElement('img');
+
       img.loading = 'lazy';
       img.alt = escapeText(item.title) || 'Imagem da publicação';
       img.src = item.image;
@@ -431,6 +529,7 @@ const openMenu = () => {
     }
 
     const body = document.createElement('div');
+
     body.className = 'card-body';
     body.style.padding = '16px';
     body.style.display = 'flex';
@@ -439,20 +538,26 @@ const openMenu = () => {
 
     if (item.category) {
       const tag = document.createElement('span');
+
       tag.className = 'tag';
       tag.textContent = escapeText(item.category);
+
       body.append(tag);
     }
 
     const title = document.createElement('h3');
+
     title.textContent = escapeText(item.title) || 'Conteúdo Ulandu';
     title.style.margin = '0 0 2px 0';
+
     body.append(title);
 
     if (item.summary) {
       const summary = document.createElement('p');
+
       summary.textContent = escapeText(item.summary);
       summary.style.margin = '0';
+
       body.append(summary);
     }
 
@@ -461,10 +566,12 @@ const openMenu = () => {
       details.style.marginTop = '4px';
 
       const summaryLabel = document.createElement('summary');
+
       summaryLabel.textContent = 'Ver mais...';
       summaryLabel.style.cursor = 'pointer';
 
       const description = document.createElement('p');
+
       description.textContent = escapeText(item.body);
       description.style.marginTop = '6px';
 
@@ -474,14 +581,19 @@ const openMenu = () => {
 
     if (
       item.media_url &&
-      !(/\.(mp4|webm)(\?|$)/i.test(item.media_url) || /^data:video\//i.test(item.media_url))
+      !(/\.(mp4|webm)(\?|$)/i.test(item.media_url) ||
+        /^data:video\//i.test(item.media_url))
     ) {
       const media = document.createElement('a');
+
       media.className = 'text-link';
       media.href = item.media_url;
       media.target = '_blank';
       media.rel = 'noopener noreferrer';
-      media.innerHTML = 'Ver vídeo / publicação <i class="fa-solid fa-arrow-up-right-from-square"></i>';
+
+      media.innerHTML =
+        'Ver vídeo / publicação <i class="fa-solid fa-arrow-up-right-from-square"></i>';
+
       media.style.marginTop = '4px';
 
       body.append(media);
@@ -512,7 +624,9 @@ const openMenu = () => {
     target.replaceChildren();
 
     const empty = document.createElement('div');
+
     empty.className = 'empty-state';
+
     empty.textContent =
       'Ainda não há publicações. Novos conteúdos serão apresentados aqui quando forem publicados pela administração.';
 
@@ -525,20 +639,25 @@ const openMenu = () => {
     if (!target) return;
 
     try {
-      const items = JSON.parse(localStorage.getItem('ulandu-local-content-v1') || '[]')
-        .filter(item =>
-          item.type === type &&
-          (item.published === true || item.published === 1 || item.published === '1')
-        );
+      const items = JSON.parse(
+        localStorage.getItem('ulandu-local-content-v1') || '[]'
+      ).filter(item =>
+        item.type === type &&
+        (item.published === true ||
+         item.published === 1 ||
+         item.published === '1')
+      );
 
       if (items.length) {
         target.replaceChildren(
-          ...items.slice(0, selector.startsWith('#latest-') ? 3 : items.length)
+          ...items
+            .slice(0, selector.startsWith('#latest-') ? 3 : items.length)
             .map(makeContentCard)
         );
       } else {
         showEmptyContent(target);
       }
+
     } catch (_) {
       showEmptyContent(target);
     }
@@ -548,6 +667,7 @@ const openMenu = () => {
     contentTargets.forEach(({ selector, type }) => {
       loadLocalPublishedContent(selector, type);
     });
+
   } else {
     contentTargets.forEach(({ selector, type }) => {
       const target = $(selector);
@@ -569,15 +689,23 @@ const openMenu = () => {
             return;
           }
 
-          const targetConfig = contentTargets.find(item => item.selector === selector);
+          const targetConfig = contentTargets.find(
+            item => item.selector === selector
+          );
 
           target.replaceChildren(
-            ...items.slice(0, targetConfig?.limit || 3).map(makeContentCard)
+            ...items
+              .slice(0, targetConfig?.limit || 3)
+              .map(makeContentCard)
           );
         })
         .catch(() => showEmptyContent(target));
     });
   }
+
+  // ==========================================
+  // FILTROS DE CONTEÚDO
+  // ==========================================
 
   $$('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -595,6 +723,10 @@ const openMenu = () => {
       });
     });
   });
+
+  // ==========================================
+  // FORMULÁRIO DE CONTACTO
+  // ==========================================
 
   const contactForm = $('#contact-form');
 
@@ -615,9 +747,11 @@ const openMenu = () => {
 
     if (msg) {
       msg.replaceChildren();
+
       msg.append(document.createTextNode('A mensagem está pronta. '));
 
       const link = document.createElement('a');
+
       link.href = mailto;
       link.textContent = 'Abrir a aplicação de email para enviar';
 
@@ -625,8 +759,61 @@ const openMenu = () => {
     }
   });
 
+  // ==========================================
+  // ACADEMIA ULANDU — NOVE CURSOS
+  // ==========================================
+
   const courseList = $('#course-list');
-  let academyCourses = [];
+
+  const academyCourses = [
+    {
+      title: 'Comunicação e Sustentabilidade',
+      category: 'Certificação INEFOP',
+      description: 'Aprenda a comunicar práticas de responsabilidade social, ambiental e institucional de forma estratégica e ética.'
+    },
+    {
+      title: 'Comunicação Institucional e Assessoria de Imprensa',
+      category: 'Certificação INEFOP',
+      description: 'Desenvolva competências em relações com a imprensa, produção de comunicados e gestão da imagem institucional.'
+    },
+    {
+      title: 'Comunicação Pública e Relações Governamentais',
+      category: 'Certificação INEFOP',
+      description: 'Conheça estratégias de comunicação pública, transparência e relacionamento com instituições governamentais.'
+    },
+    {
+      title: 'Ética, Deontologia e Legislação na Comunicação',
+      category: 'Certificação INEFOP',
+      description: 'Compreenda os princípios éticos, legais e de responsabilidade social que orientam a comunicação e o jornalismo.'
+    },
+    {
+      title: 'Jornalismo Radiofónico',
+      category: 'Certificação INEFOP',
+      description: 'Aprenda técnicas de locução, entrevistas, reportagem, produção radiofónica e apresentação de programas.'
+    },
+    {
+      title: 'Liderança e Comunicação Executiva',
+      category: 'Certificação INEFOP',
+      description: 'Desenvolva competências de comunicação estratégica, influência, liderança e gestão eficaz de equipas.'
+    },
+    {
+      title: 'Media Training para Líderes e Porta-Vozes',
+      category: 'Certificação INEFOP',
+      description: 'Prepare-se para entrevistas, intervenções públicas e gestão de situações de crise nos meios de comunicação.'
+    },
+    {
+      title: 'Oratória',
+      category: 'Certificação INEFOP',
+      description: 'Melhore a expressão verbal, a confiança e a capacidade de apresentar ideias e discursos em público.'
+    },
+    {
+      title: 'Comunicação Não-Violenta nas Organizações',
+      category: 'Certificação INEFOP',
+      description: 'Aprenda a promover relações profissionais mais empáticas, colaborativas e eficazes na resolução de conflitos.'
+    }
+  ];
+
+  // Mantém a referência para eventuais elementos antigos da inscrição.
   const modal = $('#enrolment-modal');
 
   const openEnrolment = () => {
@@ -637,7 +824,9 @@ const openMenu = () => {
   const renderCourses = () => {
     if (!courseList) return;
 
-    const query = ($('#course-search')?.value || '').trim().toLowerCase();
+    const query = ($('#course-search')?.value || '')
+      .trim()
+      .toLowerCase();
 
     const filtered = academyCourses.filter(course =>
       `${course.title} ${course.description} ${course.category}`
@@ -649,73 +838,60 @@ const openMenu = () => {
 
     filtered.forEach(course => {
       const card = document.createElement('article');
-      card.className = 'course-card reveal';
+
+      card.className = 'course-card panel reveal';
 
       const tag = document.createElement('span');
+
       tag.className = 'tag';
-      tag.textContent = course.category || 'Formação';
+      tag.textContent = course.category || 'Formação certificada';
 
       const title = document.createElement('h3');
+
       title.textContent = course.title;
 
       const description = document.createElement('p');
-      description.textContent =
-        course.description || 'Programa de formação da Academia Ulandu.';
 
-      card.append(tag, title, description);
+      description.textContent = course.description;
 
-      if (course.duration) {
-        const duration = document.createElement('p');
-        duration.textContent = 'Duração: ' + course.duration;
-        card.append(duration);
-      }
+      const button = document.createElement('a');
 
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'btn btn-primary';
-      button.textContent = 'Inscreva-se';
+      button.className = 'btn btn-primary course-contact';
 
-      button.addEventListener('click', () => {
-        const input = $('#enrol-course');
+      button.href = whatsappUrl(
+        `Olá, gostaria de obter informações sobre o curso "${course.title}" da Academia Ulandu, incluindo próximas datas, duração e condições de inscrição.`
+      );
 
-        if (input) input.value = course.title;
+      button.target = '_blank';
+      button.rel = 'noopener noreferrer';
 
-        openEnrolment();
-      });
+      button.innerHTML =
+        '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Contactar pelo WhatsApp';
 
-      card.append(button);
+      button.setAttribute(
+        'aria-label',
+        `Contactar a Ulandu pelo WhatsApp sobre ${course.title}`
+      );
+
+      card.append(tag, title, description, button);
+
       courseList.append(card);
+
+      if (observerForContent) {
+        observerForContent.observe(card);
+      } else {
+        card.classList.add('visible');
+      }
     });
 
-    $('#course-empty')?.classList.toggle('hidden', filtered.length !== 0);
-
-    const datalist = $('#course-options');
-
-    if (datalist) {
-      datalist.replaceChildren();
-
-      academyCourses.forEach(course => {
-        const option = document.createElement('option');
-        option.value = course.title;
-        datalist.append(option);
-      });
-    }
+    $('#course-empty')?.classList.toggle(
+      'hidden',
+      filtered.length !== 0
+    );
   };
 
-  async function loadCourses() {
+  function loadCourses() {
     if (!courseList) return;
-
-    try {
-      const response = await fetch('/api/courses');
-
-      if (!response.ok) throw new Error('API indisponível');
-
-      academyCourses = await response.json();
-
-      if (!Array.isArray(academyCourses)) academyCourses = [];
-    } catch (_) {
-      academyCourses = [];
-    }
 
     renderCourses();
   }
@@ -724,7 +900,13 @@ const openMenu = () => {
 
   loadCourses();
 
-  if (location.hash === '#enrolment-modal') openEnrolment();
+  // ==========================================
+  // COMPATIBILIDADE COM MODAIS ANTIGOS
+  // ==========================================
+
+  if (location.hash === '#enrolment-modal') {
+    openEnrolment();
+  }
 
   $('#open-enrolment')?.addEventListener('click', openEnrolment);
 
@@ -733,7 +915,9 @@ const openMenu = () => {
   });
 
   modal?.addEventListener('click', event => {
-    if (event.target === modal) modal.classList.add('hidden');
+    if (event.target === modal) {
+      modal.classList.add('hidden');
+    }
   });
 
   $$('a[href="academia.html#enrolment-modal"]').forEach(link => {
@@ -745,6 +929,7 @@ const openMenu = () => {
     });
   });
 
+  // Formulário antigo: mantido por compatibilidade.
   $('#enrolment-form')?.addEventListener('submit', async event => {
     event.preventDefault();
 
@@ -762,7 +947,9 @@ const openMenu = () => {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Não foi possível enviar a inscrição.');
+        throw new Error(
+          result.error || 'Não foi possível enviar a inscrição.'
+        );
       }
 
       if (msg) {
@@ -771,6 +958,7 @@ const openMenu = () => {
       }
 
       form.reset();
+
     } catch (error) {
       if (msg) {
         msg.textContent = location.protocol === 'file:'
@@ -782,31 +970,21 @@ const openMenu = () => {
     }
   });
 
-  async function animateStats() {
+  // ==========================================
+  // CONTADORES ANIMADOS — INDICADORES ULANDU
+  // ==========================================
+
+  function animateStats() {
     const nodes = $$('[data-stat]');
 
     if (!nodes.length) return;
 
-    let values = {
-      courses_completed: 8,
-      professionals_trained: 75,
-      events_dialogues: 8
-    };
-
-    try {
-      const response = await fetch('/api/site-stats');
-
-      if (response.ok) {
-        values = { ...values, ...await response.json() };
-      }
-    } catch (_) {}
+    // Os valores são definidos no HTML através de data-target.
+    // A API antiga não substitui os novos indicadores.
 
     nodes.forEach(element => {
-      element.dataset.target = String(
-        Number(values[element.dataset.stat] ?? element.dataset.target ?? 0)
-      );
-
       element.textContent = '0';
+      delete element.dataset.counted;
     });
 
     const run = element => {
@@ -814,10 +992,17 @@ const openMenu = () => {
 
       element.dataset.counted = '1';
 
-      const target = Math.max(0, Number(element.dataset.target) || 0);
+      const target = Math.max(
+        0,
+        Number(element.dataset.target) || 0
+      );
+
+      const suffix = element.dataset.suffix || '';
 
       if (reduceMotion) {
-        element.textContent = target.toLocaleString('pt-PT') + '+';
+        element.textContent =
+          target.toLocaleString('pt-PT') + suffix;
+
         return;
       }
 
@@ -825,14 +1010,22 @@ const openMenu = () => {
       const duration = 1350;
 
       const tick = now => {
-        const progress = Math.min(1, (now - start) / duration);
+        const progress = Math.min(
+          1,
+          (now - start) / duration
+        );
+
+        const current = Math.floor(
+          target * (1 - Math.pow(1 - progress, 3))
+        );
 
         element.textContent =
-          Math.floor(target * (1 - Math.pow(1 - progress, 3)))
-            .toLocaleString('pt-PT') +
-          (progress === 1 ? '+' : '');
+          current.toLocaleString('pt-PT') +
+          (progress === 1 ? suffix : '');
 
-        if (progress < 1) requestAnimationFrame(tick);
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        }
       };
 
       requestAnimationFrame(tick);
@@ -849,12 +1042,17 @@ const openMenu = () => {
       }, { threshold: .45 });
 
       nodes.forEach(node => io.observe(node));
+
     } else {
       nodes.forEach(run);
     }
   }
 
   animateStats();
+
+  // ==========================================
+  // PESQUISA GLOBAL
+  // ==========================================
 
   const searchForm = $('#global-search');
   const searchInput = $('#global-search-input');
@@ -873,27 +1071,56 @@ const openMenu = () => {
     const results = [];
 
     const add = (title, description, url) => {
-      if ((title + ' ' + description).toLowerCase().includes(query.toLowerCase())) {
+      if (
+        (title + ' ' + description)
+          .toLowerCase()
+          .includes(query.toLowerCase())
+      ) {
         results.push({ title, description, url });
       }
     };
 
     const staticItems = [
-      ['Serviços', 'Comunicação estratégica, assessoria de imprensa, eventos e formação', 'servicos.html'],
-      ['Academia Ulandu', 'Cursos e programas de formação profissional', 'academia.html'],
-      ['Quem Somos', 'História, missão e visão da Ulandu', 'sobre.html'],
-      ['Contacto', 'Fale com a equipa da Ulandu', 'contacto.html'],
-      ['Fórum CIAI', 'Fórum, comunicação e diálogo', 'forum-ciai.html'],
-      ['Diálogos', 'Encontros e conversas profissionais', 'dialogos.html']
+      [
+        'Serviços',
+        'Comunicação estratégica, assessoria de imprensa, eventos e formação',
+        'servicos.html'
+      ],
+      [
+        'Academia Ulandu',
+        'Cursos e programas de formação profissional',
+        'academia.html'
+      ],
+      [
+        'Quem Somos',
+        'História, missão e visão da Ulandu',
+        'sobre.html'
+      ],
+      [
+        'Contacto',
+        'Fale com a equipa da Ulandu pelo WhatsApp',
+        generalWhatsAppUrl
+      ],
+      [
+        'Fórum CIAI',
+        'Fórum, comunicação e diálogo',
+        'forum-ciai.html'
+      ],
+      [
+        'Diálogos',
+        'Encontros e conversas profissionais',
+        'dialogos.html'
+      ]
     ];
 
     staticItems.forEach(item => add(...item));
 
+    academyCourses.forEach(course => {
+      add(course.title, course.description, 'academia.html');
+    });
+
     try {
-      const [contentResponse, coursesResponse] = await Promise.all([
-        fetch('/api/content'),
-        fetch('/api/courses')
-      ]);
+      const contentResponse = await fetch('/api/content');
 
       if (contentResponse.ok) {
         (await contentResponse.json()).forEach(item => {
@@ -910,11 +1137,6 @@ const openMenu = () => {
         });
       }
 
-      if (coursesResponse.ok) {
-        (await coursesResponse.json()).forEach(item => {
-          add(item.title, item.description, 'academia.html');
-        });
-      }
     } catch (_) {}
 
     searchResults.replaceChildren();
@@ -922,25 +1144,35 @@ const openMenu = () => {
     if (!results.length) {
       searchResults.textContent =
         'Não foram encontrados resultados. Tenta outras palavras.';
+
       return;
     }
 
     results.slice(0, 8).forEach(item => {
       const link = document.createElement('a');
+
       link.href = item.url;
 
       const strong = document.createElement('strong');
+
       strong.textContent = item.title;
 
       const small = document.createElement('div');
+
       small.textContent = item.description;
 
       link.append(strong, small);
+
       searchResults.append(link);
     });
   });
 
+  // ==========================================
+  // ANO AUTOMÁTICO NO RODAPÉ
+  // ==========================================
+
   $$('[data-year]').forEach(element => {
     element.textContent = new Date().getFullYear();
   });
+
 })();
