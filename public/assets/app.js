@@ -104,19 +104,12 @@
     document.body.append(backdrop);
   }
 
-  const closeMoreMenu = () => {
-    $$('.nav-dropdown.dropdown-open').forEach(wrap => {
-      wrap.classList.remove('dropdown-open');
-
-      wrap.querySelector(':scope > button')
-        ?.setAttribute('aria-expanded', 'false');
-    });
-  };
-
   const closeMenu = () => {
     nav?.classList.remove('open');
 
     document.body.classList.remove('menu-panel-open');
+    document.documentElement.classList.remove('menu-panel-open');
+
     backdrop.classList.remove('visible');
 
     document.body.style.overflow = '';
@@ -125,8 +118,6 @@
     menuBtn?.setAttribute('aria-expanded', 'false');
     menuBtn?.setAttribute('aria-label', 'Abrir menu');
     menuBtn?.setAttribute('title', 'Abrir menu');
-
-    closeMoreMenu();
   };
 
   const openMenu = () => {
@@ -162,7 +153,6 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       closeMenu();
-      closeMoreMenu();
     }
   });
 
@@ -171,42 +161,11 @@
   });
 
   document.addEventListener('click', event => {
-    const moreButton = event.target.closest('.nav-dropdown > button');
-
-    if (moreButton) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      const wrap = moreButton.closest('.nav-dropdown');
-      if (!wrap) return;
-
-      const isOpen = wrap.classList.contains('dropdown-open');
-
-      closeMoreMenu();
-
-      if (!isOpen) {
-        wrap.classList.add('dropdown-open');
-        moreButton.setAttribute('aria-expanded', 'true');
-      }
-
-      return;
-    }
-
-    const closeMoreButton = event.target.closest('.dropdown-close');
-
-    if (closeMoreButton) {
-      event.preventDefault();
-      closeMoreMenu();
-      return;
-    }
-
-    if (!event.target.closest('.nav-dropdown')) {
-      closeMoreMenu();
-    }
-
     const navLink = event.target.closest('.nav a');
 
-    if (navLink) closeMenu();
+    if (navLink) {
+      closeMenu();
+    }
   });
 
   // ==========================================
@@ -218,8 +177,13 @@
     .then(items => {
       if (!Array.isArray(items) || !items.length || !nav) return;
 
-      const dropdownItems = items.filter(item => item.menu_group === 'more');
-      const visibleItems = items.filter(item => item.menu_group !== 'more');
+      // Apenas os elementos principais são apresentados.
+      // Os elementos do antigo menu "Mais" são ignorados.
+      const visibleItems = items.filter(item =>
+        item.menu_group !== 'more'
+      );
+
+      if (!visibleItems.length) return;
 
       nav.replaceChildren();
 
@@ -240,34 +204,9 @@
         return link;
       };
 
-      visibleItems.forEach(item => nav.append(makeLink(item)));
-
-      if (dropdownItems.length) {
-        const wrap = document.createElement('div');
-        wrap.className = 'nav-dropdown';
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = 'Mais ▾';
-        button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-haspopup', 'true');
-
-        const menu = document.createElement('div');
-        menu.className = 'dropdown-menu';
-
-        dropdownItems.forEach(item => menu.append(makeLink(item)));
-
-        const closeButton = document.createElement('button');
-        closeButton.type = 'button';
-        closeButton.className = 'dropdown-close';
-
-        closeButton.innerHTML =
-          'Fechar menu <i class="fa-solid fa-xmark"></i>';
-
-        menu.append(closeButton);
-        wrap.append(button, menu);
-        nav.append(wrap);
-      }
+      visibleItems.forEach(item => {
+        nav.append(makeLink(item));
+      });
 
       const currentFile = location.pathname.split('/').pop() || 'index.html';
 
@@ -280,10 +219,6 @@
             target.pathname.split('/').pop() === currentFile
           ) {
             link.classList.add('active');
-
-            if (link.closest('.dropdown-menu')) {
-              link.closest('.nav-dropdown')?.classList.add('has-active');
-            }
           }
         } catch (_) {}
       });
@@ -325,10 +260,6 @@
         target.pathname.split('/').pop() === currentFile
       ) {
         link.classList.add('active');
-
-        if (link.closest('.dropdown-menu')) {
-          link.closest('.nav-dropdown')?.classList.add('has-active');
-        }
       }
     } catch (_) {}
 
@@ -979,9 +910,6 @@
 
     if (!nodes.length) return;
 
-    // Os valores são definidos no HTML através de data-target.
-    // A API antiga não substitui os novos indicadores.
-
     nodes.forEach(element => {
       element.textContent = '0';
       delete element.dataset.counted;
@@ -1166,8 +1094,6 @@
       searchResults.append(link);
     });
   });
-
-  
 
   // ==========================================
   // ANO AUTOMÁTICO NO RODAPÉ
